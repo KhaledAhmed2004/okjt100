@@ -11,17 +11,22 @@ import express from 'express';
 
 const router = express.Router();
 
-// --- Public / General ---
-
 // Create new user (Public Registration)
 router.post(
   '/',
   idempotency('registration'),
-  fileHandler([
-    { name: 'profileImage', maxCount: 1, subfolder: 'users/profiles' },
-    { name: 'verificationImage', maxCount: 1, subfolder: 'users/verifications' },
-    { name: 'verificationVideo', maxCount: 1, subfolder: 'users/videos' },
-  ], { maxFileSizeMB: 100 }),
+  fileHandler(
+    [
+      { name: 'profileImage', maxCount: 1, subfolder: 'users/profiles' },
+      {
+        name: 'verificationImage',
+        maxCount: 1,
+        subfolder: 'users/verifications',
+      },
+      { name: 'verificationVideo', maxCount: 1, subfolder: 'users/videos' },
+    ],
+    { maxFileSizeMB: 100 },
+  ),
   validateRequest(UserValidation.createUserZodSchema),
   verifyCaptcha(),
   UserController.createUser,
@@ -43,7 +48,11 @@ router.post(
   fileHandler(
     [
       { name: 'profileImage', maxCount: 1, subfolder: 'users/profiles' },
-      { name: 'verificationImage', maxCount: 1, subfolder: 'users/verifications' },
+      {
+        name: 'verificationImage',
+        maxCount: 1,
+        subfolder: 'users/verifications',
+      },
       { name: 'verificationVideo', maxCount: 1, subfolder: 'users/videos' },
     ],
     { maxFileSizeMB: 100 },
@@ -55,7 +64,12 @@ router.post(
 // Public user details (Authenticated users only) — rate limited
 router.get(
   '/:userId/public',
-  auth(USER_ROLES.SUPER_ADMIN, USER_ROLES.BROTHER, USER_ROLES.SISTER, USER_ROLES.JUMMAH),
+  auth(
+    USER_ROLES.SUPER_ADMIN,
+    USER_ROLES.BROTHER,
+    USER_ROLES.SISTER,
+    USER_ROLES.JUMMAH,
+  ),
   rateLimitMiddleware({
     windowMs: 60_000,
     max: 60,
@@ -72,20 +86,30 @@ router.get(
   UserController.getUserProfiles,
 );
 
-// --- Self Management (User/Doctor) ---
-
 // Fetch own profile details
 router.get(
   '/me',
-  auth(USER_ROLES.SUPER_ADMIN, USER_ROLES.BROTHER, USER_ROLES.SISTER, USER_ROLES.JUMMAH),
+  auth(
+    USER_ROLES.SUPER_ADMIN,
+    USER_ROLES.BROTHER,
+    USER_ROLES.SISTER,
+    USER_ROLES.JUMMAH,
+  ),
   UserController.getUserProfile,
 );
 
 // Update own profile
 router.patch(
   '/me',
-  auth(USER_ROLES.SUPER_ADMIN, USER_ROLES.BROTHER, USER_ROLES.SISTER, USER_ROLES.JUMMAH),
-  fileHandler([{ name: 'profileImage', maxCount: 1, subfolder: 'users/profiles' }]),
+  auth(
+    USER_ROLES.SUPER_ADMIN,
+    USER_ROLES.BROTHER,
+    USER_ROLES.SISTER,
+    USER_ROLES.JUMMAH,
+  ),
+  fileHandler([
+    { name: 'profileImage', maxCount: 1, subfolder: 'users/profiles' },
+  ]),
   validateRequest(UserValidation.updateUserZodSchema),
   UserController.updateProfile,
 );
@@ -94,7 +118,12 @@ router.patch(
 // Restore happens through POST /auth/restore-account.
 router.delete(
   '/me',
-  auth(USER_ROLES.SUPER_ADMIN, USER_ROLES.BROTHER, USER_ROLES.SISTER, USER_ROLES.JUMMAH),
+  auth(
+    USER_ROLES.SUPER_ADMIN,
+    USER_ROLES.BROTHER,
+    USER_ROLES.SISTER,
+    USER_ROLES.JUMMAH,
+  ),
   idempotency('account-delete'),
   validateRequest(UserValidation.deleteAccountZodSchema),
   UserController.requestAccountDeletion,
@@ -105,7 +134,12 @@ router.delete(
 // address and a heads-up to the OLD address.
 router.post(
   '/me/email-change/request',
-  auth(USER_ROLES.SUPER_ADMIN, USER_ROLES.BROTHER, USER_ROLES.SISTER, USER_ROLES.JUMMAH),
+  auth(
+    USER_ROLES.SUPER_ADMIN,
+    USER_ROLES.BROTHER,
+    USER_ROLES.SISTER,
+    USER_ROLES.JUMMAH,
+  ),
   idempotency('email-change-request'),
   validateRequest(UserValidation.requestEmailChangeZodSchema),
   UserController.requestEmailChange,
@@ -116,7 +150,12 @@ router.post(
 // invalid), and clears the refresh cookie.
 router.post(
   '/me/email-change/confirm',
-  auth(USER_ROLES.SUPER_ADMIN, USER_ROLES.BROTHER, USER_ROLES.SISTER, USER_ROLES.JUMMAH),
+  auth(
+    USER_ROLES.SUPER_ADMIN,
+    USER_ROLES.BROTHER,
+    USER_ROLES.SISTER,
+    USER_ROLES.JUMMAH,
+  ),
   idempotency('email-change-confirm'),
   validateRequest(UserValidation.confirmEmailChangeZodSchema),
   UserController.confirmEmailChange,
@@ -126,7 +165,12 @@ router.post(
 // requesting user as a JSON envelope.
 router.post(
   '/me/data-export',
-  auth(USER_ROLES.SUPER_ADMIN, USER_ROLES.BROTHER, USER_ROLES.SISTER, USER_ROLES.JUMMAH),
+  auth(
+    USER_ROLES.SUPER_ADMIN,
+    USER_ROLES.BROTHER,
+    USER_ROLES.SISTER,
+    USER_ROLES.JUMMAH,
+  ),
   idempotency('data-export'),
   UserController.exportMyData,
 );
@@ -135,7 +179,12 @@ router.post(
 // metadata only; never the raw FCM/APNs token.
 router.get(
   '/me/sessions',
-  auth(USER_ROLES.SUPER_ADMIN, USER_ROLES.BROTHER, USER_ROLES.SISTER, USER_ROLES.JUMMAH),
+  auth(
+    USER_ROLES.SUPER_ADMIN,
+    USER_ROLES.BROTHER,
+    USER_ROLES.SISTER,
+    USER_ROLES.JUMMAH,
+  ),
   UserController.listMySessions,
 );
 
@@ -144,7 +193,12 @@ router.get(
 // before `:tokenId` so Express doesn't match `revoke-all` as an id.
 router.post(
   '/me/sessions/revoke-all',
-  auth(USER_ROLES.SUPER_ADMIN, USER_ROLES.BROTHER, USER_ROLES.SISTER, USER_ROLES.JUMMAH),
+  auth(
+    USER_ROLES.SUPER_ADMIN,
+    USER_ROLES.BROTHER,
+    USER_ROLES.SISTER,
+    USER_ROLES.JUMMAH,
+  ),
   idempotency('sessions-revoke-all'),
   UserController.revokeAllMySessions,
 );
@@ -154,7 +208,12 @@ router.post(
 // expiry (short-lived).
 router.delete(
   '/me/sessions/:tokenId',
-  auth(USER_ROLES.SUPER_ADMIN, USER_ROLES.BROTHER, USER_ROLES.SISTER, USER_ROLES.JUMMAH),
+  auth(
+    USER_ROLES.SUPER_ADMIN,
+    USER_ROLES.BROTHER,
+    USER_ROLES.SISTER,
+    USER_ROLES.JUMMAH,
+  ),
   validateRequest(UserValidation.revokeSessionZodSchema),
   UserController.revokeMySession,
 );

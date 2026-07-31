@@ -226,36 +226,55 @@ describe('User Role Integration — JUMMAH vs BROTHER/SISTER', () => {
       ).rejects.toThrow(/revertDate|Path `revertDate` is required/i);
     });
 
-    it('BROTHER: rejects creation when verificationImage is missing', async () => {
-      await expect(
-        User.create({
-          name: 'No Img Brother',
-          role: USER_ROLES.BROTHER,
-          email: 'no-img-brother@example.com',
-          password: 'Password@123',
-          dateOfBirth: new Date('1993-08-25'),
-          revertDate: new Date('2017-01-01'),
-          profileImage: '/default-avatar.svg',
-          // verificationImage intentionally omitted
-          verificationVideo: 'https://example.com/vid.mp4',
-        })
-      ).rejects.toThrow(/verificationImage|Path `verificationImage` is required/i);
+    it('BROTHER: successfully creates a user with only verificationImage', async () => {
+      const user = await User.create({
+        name: 'Only Img Brother',
+        role: USER_ROLES.BROTHER,
+        email: 'only-img-brother@example.com',
+        password: 'Password@123',
+        dateOfBirth: new Date('1993-08-25'),
+        revertDate: new Date('2017-01-01'),
+        profileImage: '/default-avatar.svg',
+        verificationImage: 'https://example.com/img.jpg',
+        // verificationVideo intentionally omitted
+      });
+
+      expect(user.role).toBe(USER_ROLES.BROTHER);
+      expect(user.verificationImage).toBeDefined();
+      expect(user.verificationVideo).toBeUndefined();
     });
 
-    it('BROTHER: rejects creation when verificationVideo is missing', async () => {
+    it('BROTHER: successfully creates a user with only verificationVideo', async () => {
+      const user = await User.create({
+        name: 'Only Vid Brother',
+        role: USER_ROLES.BROTHER,
+        email: 'only-vid-brother@example.com',
+        password: 'Password@123',
+        dateOfBirth: new Date('1993-08-25'),
+        revertDate: new Date('2017-01-01'),
+        profileImage: '/default-avatar.svg',
+        verificationVideo: 'https://example.com/vid.mp4',
+        // verificationImage intentionally omitted
+      });
+
+      expect(user.role).toBe(USER_ROLES.BROTHER);
+      expect(user.verificationVideo).toBeDefined();
+      expect(user.verificationImage).toBeUndefined();
+    });
+
+    it('BROTHER: rejects creation when both verificationImage and verificationVideo are missing', async () => {
       await expect(
         User.create({
-          name: 'No Vid Brother',
+          name: 'No Verification Brother',
           role: USER_ROLES.BROTHER,
-          email: 'no-vid-brother@example.com',
+          email: 'no-verification-brother@example.com',
           password: 'Password@123',
           dateOfBirth: new Date('1993-08-25'),
           revertDate: new Date('2017-01-01'),
           profileImage: '/default-avatar.svg',
-          verificationImage: 'https://example.com/img.jpg',
-          // verificationVideo intentionally omitted
+          // both verificationImage and verificationVideo intentionally omitted
         })
-      ).rejects.toThrow(/verificationVideo|Path `verificationVideo` is required/i);
+      ).rejects.toThrow(/Either verificationImage or verificationVideo is required/i);
     });
 
     it('SISTER: rejects creation when revertDate is missing', async () => {
@@ -530,6 +549,57 @@ describe('User Role Integration — JUMMAH vs BROTHER/SISTER', () => {
       });
 
       expect(result.success).toBe(true);
+    });
+
+    it('BROTHER: validates successfully with only verificationImage', () => {
+      const result = UserValidation.createUserZodSchema.safeParse({
+        body: {
+          name: 'Only Img Brother',
+          email: 'only-img-brother@example.com',
+          password: 'Password@123',
+          role: USER_ROLES.BROTHER,
+          dateOfBirth: new Date('1993-08-25').toISOString(),
+          revertDate: new Date('2017-01-01').toISOString(),
+          verificationImage: 'https://example.com/img.jpg',
+        },
+      });
+
+      expect(result.success).toBe(true);
+    });
+
+    it('BROTHER: validates successfully with only verificationVideo', () => {
+      const result = UserValidation.createUserZodSchema.safeParse({
+        body: {
+          name: 'Only Vid Brother',
+          email: 'only-vid-brother@example.com',
+          password: 'Password@123',
+          role: USER_ROLES.BROTHER,
+          dateOfBirth: new Date('1993-08-25').toISOString(),
+          revertDate: new Date('2017-01-01').toISOString(),
+          verificationVideo: 'https://example.com/vid.mp4',
+        },
+      });
+
+      expect(result.success).toBe(true);
+    });
+
+    it('BROTHER: fails Zod validation when both verificationImage and verificationVideo are missing', () => {
+      const result = UserValidation.createUserZodSchema.safeParse({
+        body: {
+          name: 'No Verification Brother',
+          email: 'no-verification-brother@example.com',
+          password: 'Password@123',
+          role: USER_ROLES.BROTHER,
+          dateOfBirth: new Date('1993-08-25').toISOString(),
+          revertDate: new Date('2017-01-01').toISOString(),
+        },
+      });
+
+      expect(result.success).toBe(false);
+      const issues = (result as any).error.issues;
+      const verificationIssue = issues.find((i: any) => i.path.includes('verificationImage'));
+      expect(verificationIssue).toBeDefined();
+      expect(verificationIssue.message).toContain('Either verificationImage or verificationVideo is required');
     });
   });
 

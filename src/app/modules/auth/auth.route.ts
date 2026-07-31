@@ -50,7 +50,7 @@ const resendOtpRateLimit = rateLimitMiddleware({
 // User login
 router.post(
   '/login',
-  loginRateLimit,
+  // loginRateLimit,
   validateRequest(AuthValidation.createLoginZodSchema),
   AuthController.loginUser,
 );

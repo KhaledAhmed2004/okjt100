@@ -71,6 +71,13 @@ const createUserZodSchema = z.object({
             path: ['revertDate']
           });
         }
+        if (!data.verificationImage && !data.verificationVideo) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: 'Either verificationImage or verificationVideo is required',
+            path: ['verificationImage']
+          });
+        }
       }
     }),
 });
@@ -237,13 +244,17 @@ export const UserValidation = {
         .string({ required_error: 'Re-verification token is required' })
         .regex(/^[0-9a-fA-F]{64}$/, 'Invalid re-verification token format'),
       // verificationImage / verificationVideo are set on req.body by
-      // fileHandler after upload. Both required for a fresh review.
-      verificationImage: z
-        .string({ required_error: 'verificationImage is required' })
-        .min(1, 'verificationImage is required'),
-      verificationVideo: z
-        .string({ required_error: 'verificationVideo is required' })
-        .min(1, 'verificationVideo is required'),
+      // fileHandler after upload. At least one is required for a fresh review.
+      verificationImage: z.string().optional(),
+      verificationVideo: z.string().optional(),
+    }).superRefine((data, ctx) => {
+      if (!data.verificationImage && !data.verificationVideo) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Either verificationImage or verificationVideo is required',
+          path: ['verificationImage']
+        });
+      }
     }),
   }),
   getAllUserRolesZodSchema: z.object({
