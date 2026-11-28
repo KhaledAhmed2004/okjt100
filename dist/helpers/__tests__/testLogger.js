@@ -4,6 +4,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.logApi = logApi;
+exports.logSocket = logSocket;
 const chalk_1 = __importDefault(require("chalk"));
 // Force chalk to output full colors (Truecolor) even in Vitest UI / captured environments
 chalk_1.default.level = 3;
@@ -92,6 +93,23 @@ function logApi(method, url, requestData, responseData, badge, description) {
     const resLines = colorizeJson(responseData).split('\n');
     resLines.forEach(line => {
         // Bold the entire line to make braces/colons/brackets look thicker and bigger
+        console.log(`${chalk_1.default.bold(line)}`);
+    });
+    console.log('\n');
+}
+function logSocket(type, event, payload, badge, description) {
+    const typeColors = {
+        EMIT: chalk_1.default.bgBlue.whiteBright.bold, // Blue
+        RECEIVE: chalk_1.default.bgGreen.black.bold, // Green
+    };
+    const typeColor = typeColors[type] || chalk_1.default.bgWhite.black.bold;
+    const badgeStr = badge ? chalk_1.default.bold.magenta(` [${badge}]`) : '';
+    const descStr = description ? chalk_1.default.dim.white(` - ${description}`) : '';
+    console.log('\n');
+    console.log(`${typeColor(` ${type} `)}${chalk_1.default.reset('  ')}${chalk_1.default.bold.white(event)}${badgeStr}${descStr}`);
+    console.log(chalk_1.default.bgCyan.black.bold(' PAYLOAD ') + '\x1b[0m');
+    const payloadLines = colorizeJson(payload).split('\n');
+    payloadLines.forEach(line => {
         console.log(`${chalk_1.default.bold(line)}`);
     });
     console.log('\n');

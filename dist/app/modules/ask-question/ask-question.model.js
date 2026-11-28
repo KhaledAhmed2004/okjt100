@@ -9,7 +9,7 @@ const AnswerVersionSchema = new mongoose_1.Schema({
 }, { _id: false });
 const AskQuestionSchema = new mongoose_1.Schema({
     userId: { type: mongoose_1.Schema.Types.ObjectId, ref: 'User', required: true },
-    userRole: { type: String, enum: ['BROTHER', 'SISTER'], required: true },
+    userRole: { type: String, enum: ['BROTHER', 'SISTER', 'JUMMAH'], required: true },
     question: { type: String, required: true },
     imageUrl: { type: String },
     status: {

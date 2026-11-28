@@ -172,17 +172,23 @@ const verifyEmailToDB = (payload) => __awaiter(void 0, void 0, void 0, function*
             },
         }, { new: true });
         if ((updatedUser === null || updatedUser === void 0 ? void 0 : updatedUser.status) === user_1.USER_STATUS.PENDING) {
-            message =
-                'Email verified successfully. Your account is now pending admin approval. You will receive an email once an administrator approves your account.';
-            return {
-                data: {
-                    email: updatedUser.email,
-                    isVerified: updatedUser.isVerified,
-                    status: updatedUser.status,
-                },
-                message,
-                tokens: null,
-            };
+            if (updatedUser.role === user_1.USER_ROLES.JUMMAH) {
+                // Automatically make them ACTIVE since they do not need admin approval
+                yield user_model_1.User.findOneAndUpdate({ _id: updatedUser._id }, { $set: { status: user_1.USER_STATUS.ACTIVE } });
+            }
+            else {
+                message =
+                    'Email verified successfully. Your account is now pending admin approval. You will receive an email once an administrator approves your account.';
+                return {
+                    data: {
+                        email: updatedUser.email,
+                        isVerified: updatedUser.isVerified,
+                        status: updatedUser.status,
+                    },
+                    message,
+                    tokens: null,
+                };
+            }
         }
         // Auto-login for users who are already ACTIVE (e.g. email change or re-verify)
         const accessToken = jwtHelper_1.jwtHelper.createToken({

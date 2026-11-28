@@ -4,7 +4,7 @@ import { Response } from 'express';
 const snakeToCamel = (str: string): string =>
   str.replace(/(_\w)/g, m => m[1].toUpperCase());
 
-const formatData = (obj: any, seen = new WeakSet()): any => {
+const formatData = (obj: any, stack = new Set()): any => {
   if (
     obj === null ||
     typeof obj !== 'object' ||
@@ -14,8 +14,8 @@ const formatData = (obj: any, seen = new WeakSet()): any => {
     return obj;
   }
 
-  // Handle circular references
-  if (seen.has(obj)) {
+  // Handle circular references along the active ancestor path
+  if (stack.has(obj)) {
     return undefined;
   }
 
@@ -29,25 +29,28 @@ const formatData = (obj: any, seen = new WeakSet()): any => {
     return obj.toString();
   }
 
-  // Add to seen set to prevent infinite recursion
-  seen.add(obj);
+  stack.add(obj);
 
-  if (Array.isArray(obj)) {
-    return obj.map(v => formatData(v, seen));
+  try {
+    if (Array.isArray(obj)) {
+      return obj.map(v => formatData(v, stack));
+    }
+
+    return Object.keys(obj).reduce((result: any, key) => {
+      let value = obj[key];
+
+      // Recursive call for nested objects/arrays
+      value = formatData(value, stack);
+
+      // Alias _id to id
+      const newKey = key === '_id' ? 'id' : snakeToCamel(key);
+
+      result[newKey] = value;
+      return result;
+    }, {});
+  } finally {
+    stack.delete(obj);
   }
-
-  return Object.keys(obj).reduce((result: any, key) => {
-    let value = obj[key];
-
-    // Recursive call for nested objects/arrays
-    value = formatData(value, seen);
-
-    // Alias _id to id
-    const newKey = key === '_id' ? 'id' : snakeToCamel(key);
-
-    result[newKey] = value;
-    return result;
-  }, {});
 };
 
 /**

@@ -250,4 +250,125 @@ function createUser(suffix) {
             });
         }));
     });
+    // ── JUMMAH role tests ──────────────────────────────────────────────────────
+    (0, vitest_1.describe)('JUMMAH role — submit and retrieve questions', () => {
+        /** Helper: create a minimal JUMMAH user (no revertDate / verificationImage / verificationVideo). */
+        function createJummahUser(suffix) {
+            return __awaiter(this, void 0, void 0, function* () {
+                const tag = suffix !== null && suffix !== void 0 ? suffix : `${Date.now()}-${Math.random()}`;
+                return user_model_1.User.create({
+                    name: `Jummah User ${tag}`,
+                    role: 'JUMMAH',
+                    email: `jummah-${tag}@example.com`,
+                    password: 'password123',
+                    dateOfBirth: new Date('1995-06-15'),
+                    profileImage: '/default-avatar.svg',
+                    // revertDate / verificationImage / verificationVideo are intentionally omitted
+                });
+            });
+        }
+        (0, vitest_1.it)('JUMMAH user can submit a question (model accepts JUMMAH userRole)', () => __awaiter(void 0, void 0, void 0, function* () {
+            const user = yield createJummahUser('submit');
+            const result = yield ask_question_service_1.AskQuestionService.submitQuestionIntoDB({
+                userId: user._id,
+                userRole: 'JUMMAH',
+                question: 'What time is Jummah prayer at the local mosque?',
+            });
+            (0, vitest_1.expect)(result).toBeDefined();
+            (0, vitest_1.expect)(result.userRole).toBe('JUMMAH');
+            (0, vitest_1.expect)(result.question).toBe('What time is Jummah prayer at the local mosque?');
+            (0, vitest_1.expect)(result.status).toBe('pending');
+            (0, vitest_1.expect)(result.answers).toHaveLength(0);
+        }));
+        (0, vitest_1.it)('JUMMAH user can submit a question with an optional image', () => __awaiter(void 0, void 0, void 0, function* () {
+            const user = yield createJummahUser('img');
+            const result = yield ask_question_service_1.AskQuestionService.submitQuestionIntoDB({
+                userId: user._id,
+                userRole: 'JUMMAH',
+                question: 'Is this prayer position correct?',
+                imageUrl: 'https://example.com/prayer-position.jpg',
+            });
+            (0, vitest_1.expect)(result.imageUrl).toBe('https://example.com/prayer-position.jpg');
+            (0, vitest_1.expect)(result.status).toBe('pending');
+        }));
+        (0, vitest_1.it)('JUMMAH user can retrieve only their own questions via getMyQuestionsFromDB', () => __awaiter(void 0, void 0, void 0, function* () {
+            const jummahUser = yield createJummahUser('mine');
+            const brotherUser = yield createUser('other');
+            yield ask_question_model_1.default.create({
+                userId: jummahUser._id,
+                userRole: 'JUMMAH',
+                question: 'My Jummah question',
+            });
+            yield ask_question_model_1.default.create({
+                userId: brotherUser._id,
+                userRole: 'BROTHER',
+                question: 'Brother question (not mine)',
+            });
+            const result = yield ask_question_service_1.AskQuestionService.getMyQuestionsFromDB(jummahUser._id.toString(), {});
+            (0, vitest_1.expect)(result.data).toHaveLength(1);
+            (0, vitest_1.expect)(result.data[0].question).toBe('My Jummah question');
+            (0, vitest_1.expect)(result.pagination.total).toBe(1);
+        }));
+        (0, vitest_1.it)('getAllQuestionsFromDB returns JUMMAH, BROTHER, and SISTER questions together', () => __awaiter(void 0, void 0, void 0, function* () {
+            const jummahUser = yield createJummahUser('all-j');
+            const brotherUser = yield createUser('all-b');
+            yield ask_question_model_1.default.create({
+                userId: jummahUser._id,
+                userRole: 'JUMMAH',
+                question: 'Jummah question for admin',
+            });
+            yield ask_question_model_1.default.create({
+                userId: brotherUser._id,
+                userRole: 'BROTHER',
+                question: 'Brother question for admin',
+            });
+            const result = yield ask_question_service_1.AskQuestionService.getAllQuestionsFromDB({});
+            (0, vitest_1.expect)(result.data).toHaveLength(2);
+            const roles = result.data.map((q) => q.userRole);
+            (0, vitest_1.expect)(roles).toContain('JUMMAH');
+            (0, vitest_1.expect)(roles).toContain('BROTHER');
+        }));
+        (0, vitest_1.it)('getAllQuestionsFromDB can filter by userRole=JUMMAH', () => __awaiter(void 0, void 0, void 0, function* () {
+            const jummahUser = yield createJummahUser('filter-j');
+            const brotherUser = yield createUser('filter-b');
+            yield ask_question_model_1.default.create({
+                userId: jummahUser._id,
+                userRole: 'JUMMAH',
+                question: 'Only this should appear',
+            });
+            yield ask_question_model_1.default.create({
+                userId: brotherUser._id,
+                userRole: 'BROTHER',
+                question: 'Should be filtered out',
+            });
+            const result = yield ask_question_service_1.AskQuestionService.getAllQuestionsFromDB({ userRole: 'JUMMAH' });
+            (0, vitest_1.expect)(result.data).toHaveLength(1);
+            (0, vitest_1.expect)(result.data[0].userRole).toBe('JUMMAH');
+            (0, vitest_1.expect)(result.data[0].question).toBe('Only this should appear');
+        }));
+        (0, vitest_1.it)('admin can answer a JUMMAH question and notification is sent', () => __awaiter(void 0, void 0, void 0, function* () {
+            const user = yield createJummahUser('answer');
+            const question = yield ask_question_model_1.default.create({
+                userId: user._id,
+                userRole: 'JUMMAH',
+                question: 'How many rakats in Jummah prayer?',
+            });
+            const result = yield ask_question_service_1.AskQuestionService.answerQuestionInDB(question._id.toString(), 'Jummah prayer consists of 2 rakats.');
+            (0, vitest_1.expect)(result.status).toBe('answered');
+            (0, vitest_1.expect)(result.answers).toHaveLength(1);
+            (0, vitest_1.expect)(result.answers[0].text).toBe('Jummah prayer consists of 2 rakats.');
+            (0, vitest_1.expect)(result.answers[0].version).toBe(1);
+            (0, vitest_1.expect)(result.answers[0].isActive).toBe(true);
+            const NotificationBuilder = (yield Promise.resolve().then(() => __importStar(require('../../../builder/NotificationBuilder/NotificationBuilder')))).default;
+            (0, vitest_1.expect)(NotificationBuilder).toHaveBeenCalled();
+        }));
+        (0, vitest_1.it)('model rejects an unrecognised userRole (e.g. "GUEST")', () => __awaiter(void 0, void 0, void 0, function* () {
+            const user = yield createJummahUser('bad-role');
+            yield (0, vitest_1.expect)(ask_question_model_1.default.create({
+                userId: user._id,
+                userRole: 'GUEST', // invalid
+                question: 'Should be rejected by schema',
+            })).rejects.toThrow();
+        }));
+    });
 });

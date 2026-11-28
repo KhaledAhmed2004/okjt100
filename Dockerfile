@@ -1,5 +1,5 @@
 # Build Stage
-FROM node:20-alpine AS builder
+FROM node:20-slim AS builder
 
 WORKDIR /app
 
@@ -16,7 +16,7 @@ COPY . .
 RUN npm run build
 
 # Production Stage
-FROM node:20-alpine
+FROM node:20-slim
 
 WORKDIR /app
 
@@ -24,7 +24,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install production dependencies only
-RUN npm ci --only=production
+RUN npm ci --omit=dev
 
 # Copy built assets from builder
 COPY --from=builder /app/dist ./dist
@@ -32,8 +32,6 @@ COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/public ./public
 # Copy scripts
 COPY --from=builder /app/scripts ./scripts
-# Copy secrets folder (required for Apple/Google keys)
-COPY --from=builder /app/secrets ./secrets
 
 # Set environment to production
 ENV NODE_ENV=production

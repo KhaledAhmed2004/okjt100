@@ -23,6 +23,9 @@ import { allowedOrigins, maybeLogCors } from './app/logging/corsLogger';
 
 const app = express();
 
+// Trust proxy for X-Forwarded-Proto and X-Forwarded-Host behind Nginx/Cloudflare
+app.set('trust proxy', true);
+
 // (disabled) Morgan logging - now integrated beautifully within our custom requestLogger
 
 // Client Hints: request OS/device info from browsers without frontend changes

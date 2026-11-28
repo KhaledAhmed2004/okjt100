@@ -12,8 +12,8 @@ const createUserZodSchema = zod_1.z.object({
             .string({ required_error: 'Email is required' })
             .email('Invalid email address')
             .toLowerCase(),
-        role: zod_1.z.enum([user_1.USER_ROLES.BROTHER, user_1.USER_ROLES.SISTER], { required_error: 'Role is required' }),
-        revertDate: zod_1.z.string({ required_error: 'Revert date is required' }).datetime(),
+        role: zod_1.z.enum([user_1.USER_ROLES.BROTHER, user_1.USER_ROLES.SISTER, user_1.USER_ROLES.JUMMAH], { required_error: 'Role is required' }),
+        revertDate: zod_1.z.string().datetime().optional(),
         dateOfBirth: zod_1.z.string({ required_error: 'Date of birth is required' }).datetime().refine((dob) => {
             const birthDate = new Date(dob);
             const today = new Date();
@@ -62,6 +62,22 @@ const createUserZodSchema = zod_1.z.object({
                     code: zod_1.z.ZodIssueCode.custom,
                     message: 'Password must include upper, lower, number, special and be 8+ chars',
                     path: ['password']
+                });
+            }
+        }
+        if (data.role === user_1.USER_ROLES.BROTHER || data.role === user_1.USER_ROLES.SISTER) {
+            if (!data.revertDate) {
+                ctx.addIssue({
+                    code: zod_1.z.ZodIssueCode.custom,
+                    message: 'Revert date is required',
+                    path: ['revertDate']
+                });
+            }
+            if (!data.verificationImage && !data.verificationVideo) {
+                ctx.addIssue({
+                    code: zod_1.z.ZodIssueCode.custom,
+                    message: 'Either verificationImage or verificationVideo is required',
+                    path: ['verificationImage']
                 });
             }
         }
@@ -154,7 +170,8 @@ exports.UserValidation = {
             role: zod_1.z.enum([
                 user_1.USER_ROLES.SUPER_ADMIN,
                 user_1.USER_ROLES.BROTHER,
-                user_1.USER_ROLES.SISTER
+                user_1.USER_ROLES.SISTER,
+                user_1.USER_ROLES.JUMMAH
             ]).optional(),
             revertDate: zod_1.z.string().datetime().optional(),
             aboutMe: zod_1.z.string().optional(),
@@ -233,20 +250,24 @@ exports.UserValidation = {
                 .string({ required_error: 'Re-verification token is required' })
                 .regex(/^[0-9a-fA-F]{64}$/, 'Invalid re-verification token format'),
             // verificationImage / verificationVideo are set on req.body by
-            // fileHandler after upload. Both required for a fresh review.
-            verificationImage: zod_1.z
-                .string({ required_error: 'verificationImage is required' })
-                .min(1, 'verificationImage is required'),
-            verificationVideo: zod_1.z
-                .string({ required_error: 'verificationVideo is required' })
-                .min(1, 'verificationVideo is required'),
+            // fileHandler after upload. At least one is required for a fresh review.
+            verificationImage: zod_1.z.string().optional(),
+            verificationVideo: zod_1.z.string().optional(),
+        }).superRefine((data, ctx) => {
+            if (!data.verificationImage && !data.verificationVideo) {
+                ctx.addIssue({
+                    code: zod_1.z.ZodIssueCode.custom,
+                    message: 'Either verificationImage or verificationVideo is required',
+                    path: ['verificationImage']
+                });
+            }
         }),
     }),
     getAllUserRolesZodSchema: zod_1.z.object({
         query: zod_1.z.object({
             searchTerm: zod_1.z.string().optional(),
             email: zod_1.z.string().optional(),
-            role: zod_1.z.enum([user_1.USER_ROLES.SUPER_ADMIN, user_1.USER_ROLES.BROTHER, user_1.USER_ROLES.SISTER]).optional(),
+            role: zod_1.z.enum([user_1.USER_ROLES.SUPER_ADMIN, user_1.USER_ROLES.BROTHER, user_1.USER_ROLES.SISTER, user_1.USER_ROLES.JUMMAH]).optional(),
             status: zod_1.z.enum([
                 user_1.USER_STATUS.PENDING,
                 user_1.USER_STATUS.ACTIVE,

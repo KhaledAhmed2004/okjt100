@@ -85,7 +85,7 @@ const send = async (
   });
 
   // Req 11.2 — explicitly populate sender at the call site
-  const populatedMessage = await created.populate('sender', '_id name profilePicture');
+  const populatedMessage = await created.populate('sender', '_id name profileImage profilePicture');
 
   // Req 5.11 / 1.3 — atomically update Chat.lastMessage; critical — re-throw on failure per 10.3
   const lastMessage = {
@@ -108,7 +108,18 @@ const send = async (
   // Clients not yet in the chat room are notified via CHAT_UPDATED (user room).
   try {
     const io = SocketManager.getIO();
-    io.to(`chat::${chatId}`).emit('MESSAGE_SENT', { message: populatedMessage });
+    const raw = typeof populatedMessage.toObject === 'function' ? populatedMessage.toObject() : populatedMessage;
+    const formattedMessage = {
+      ...raw,
+      id: String(raw._id || populatedMessage._id),
+      _id: String(raw._id || populatedMessage._id),
+    };
+    if (formattedMessage.sender && typeof formattedMessage.sender === 'object') {
+      const s = formattedMessage.sender as any;
+      s.id = String(s._id || s.id);
+      s._id = String(s._id || s.id);
+    }
+    io.to(`chat::${chatId}`).emit('MESSAGE_SENT', { message: formattedMessage });
   } catch (err) {
     errorLogger.error(`[send] Failed to emit MESSAGE_SENT for chat ${chatId}: ${err}`);
   }
@@ -250,7 +261,7 @@ const getHistory = async (
   const messages = await Message.find(query)
     .sort({ createdAt: 1, _id: 1 })
     .limit(clampedLimit)
-    .populate('sender', '_id name profilePicture')
+    .populate('sender', '_id name profileImage profilePicture')
     .lean();
 
   // Req 6.5 — hasNextPage: true if more messages exist after this page

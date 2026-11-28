@@ -2,6 +2,7 @@ node_modules
 dist
 npm-debug.log
 .env
+.env.*
 .git
 .gitignore
 .github
@@ -11,5 +12,7 @@ npm-debug.log
 artifacts
 docs
 uploads
+secrets
+nginx
 *.md
 coverage

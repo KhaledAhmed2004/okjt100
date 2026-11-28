@@ -8,8 +8,6 @@
  * import {
  *   QueryBuilder,
  *   AggregationBuilder,
- *   PDFBuilder,
- *   ExportBuilder,
  *   EmailBuilder
  * } from '@/app/builder';
  * ```
@@ -18,10 +16,6 @@
 // Query Builders
 export { default as QueryBuilder } from './QueryBuilder';
 export { default as AggregationBuilder } from './AggregationBuilder';
-
-// Document Builders
-export { default as PDFBuilder } from './PDFBuilder';
-export { default as ExportBuilder } from './ExportBuilder';
 
 // Communication Builders
 export { EmailBuilder } from './EmailBuilder';

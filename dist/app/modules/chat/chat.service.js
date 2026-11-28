@@ -44,7 +44,9 @@ const createOrGet = (userId, otherUserId) => __awaiter(void 0, void 0, void 0, f
     if (!chat) {
         chat = yield chat_model_1.Chat.create({ participants: [userId, otherUserId] });
     }
-    return chat;
+    // Populate participants
+    yield chat.populate('participants', '_id name profileImage role');
+    return chat.toObject();
 });
 const getList = (userId, searchTerm) => __awaiter(void 0, void 0, void 0, function* () {
     // Validate userId as a valid ObjectId (throw 400 if invalid)
@@ -54,7 +56,7 @@ const getList = (userId, searchTerm) => __awaiter(void 0, void 0, void 0, functi
     // Single Chat.find with explicit populate and DB-side sort (Req 10)
     const chats = yield chat_model_1.Chat.find({ participants: userId })
         .sort({ 'lastMessage.createdAt': -1 })
-        .populate('participants', '_id name image role')
+        .populate('participants', '_id name profileImage role')
         .lean();
     // Return empty array when no chats found
     if (!chats || chats.length === 0) {

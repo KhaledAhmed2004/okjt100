@@ -1,10 +1,13 @@
 node_modules
 .env
+.env.*
+!.env.example
 
 /winston
 /uploads
 .code-review-graph/
 
 secrets/
+nginx/certs/
 
 load-tests/reports/

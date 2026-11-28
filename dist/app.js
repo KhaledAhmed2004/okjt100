@@ -22,9 +22,12 @@ const requestLogger_1 = require("./app/logging/requestLogger");
 const otelExpress_1 = require("./app/logging/otelExpress");
 const fs_1 = __importDefault(require("fs"));
 const path_1 = __importDefault(require("path"));
+const config_1 = __importDefault(require("./config"));
 const corsLogger_1 = require("./app/logging/corsLogger");
 // autoLabelBootstrap moved above router import to ensure controllers are wrapped before route binding
 const app = (0, express_1.default)();
+// Trust proxy for X-Forwarded-Proto and X-Forwarded-Host behind Nginx/Cloudflare
+app.set('trust proxy', true);
 // (disabled) Morgan logging - now integrated beautifully within our custom requestLogger
 // Client Hints: request OS/device info from browsers without frontend changes
 app.use((req, res, next) => {
@@ -120,7 +123,18 @@ if (fs_1.default.existsSync(swaggerPath)) {
 app.use('/api/v1', routes_1.default);
 // Live response
 app.get('/', (req, res) => {
-    res.sendFile(path_1.default.join(__dirname, '../public/serverLiveWallpaper.html'));
+    const filePath = path_1.default.join(__dirname, '../public/serverLiveWallpaper.html');
+    if (fs_1.default.existsSync(filePath)) {
+        let html = fs_1.default.readFileSync(filePath, 'utf8');
+        html = html.replace(/{{APP_NAME}}/g, config_1.default.app.name || 'Server');
+        res.send(html);
+    }
+    else {
+        res.status(http_status_codes_1.StatusCodes.OK).json({
+            success: true,
+            message: `${config_1.default.app.name || 'Server'} is Live 🚀`,
+        });
+    }
 });
 // Global error handler
 app.use(globalErrorHandler_1.default);

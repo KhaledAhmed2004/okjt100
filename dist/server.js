@@ -41,6 +41,7 @@ const app_1 = __importDefault(require("./app"));
 const config_1 = __importDefault(require("./config"));
 const corsLogger_1 = require("./app/logging/corsLogger");
 const seedAdmin_1 = require("./DB/seedAdmin");
+const seedNamaz_1 = require("./DB/seedNamaz");
 const socketHelper_1 = require("./helpers/socketHelper");
 const socketManager_1 = require("./helpers/socketManager");
 const logger_1 = require("./shared/logger");
@@ -110,14 +111,15 @@ function main() {
                 throw dbError;
             }
             // Seed Super Admin after database connection is successful
-            const seedSpinner = (0, spinnerHelper_1.createSpinner)({ text: 'Verifying super admin account...', color: 'cyan' });
+            const seedSpinner = (0, spinnerHelper_1.createSpinner)({ text: 'Verifying system seeds...', color: 'cyan' });
             try {
                 yield (0, seedAdmin_1.seedSuperAdmin)();
-                seedSpinner.succeed('Super admin ready');
+                yield (0, seedNamaz_1.seedNamaz)();
+                seedSpinner.succeed('System seeds ready');
             }
             catch (seedError) {
-                seedSpinner.fail('Super admin verification failed');
-                logger_1.errorLogger.error('❌ Super admin seeding error:', seedError);
+                seedSpinner.fail('System seeding failed');
+                logger_1.errorLogger.error('❌ System seeding error:', seedError);
                 throw seedError;
             }
             // Initialize CacheHelper (in-memory)

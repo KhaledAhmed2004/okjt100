@@ -30,4 +30,10 @@ router.get(
   NamazController.getPrayerGuide,
 );
 
+router.get(
+  '/:salahType',
+  validateRequest(NamazValidation.salahTypeParamSchema),
+  NamazController.getPrayerGuide,
+);
+
 export const NamazRoutes = router;

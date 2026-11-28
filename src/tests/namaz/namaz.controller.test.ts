@@ -293,7 +293,7 @@ describe('GET /namaz/guide/:salahType — getPrayerGuide', () => {
     expect(res.body.message).toBe('Prayer guide fetched successfully');
     expect(Array.isArray(res.body.data)).toBe(true);
     expect(res.body.data).toHaveLength(14);
-    expect(NamazService.getPrayerGuide).toHaveBeenCalledWith('Isha');
+    expect(NamazService.getPrayerGuide).toHaveBeenCalledWith('Isha', expect.any(String));
   });
 
   it('400 on invalid salahType in path param', async () => {
@@ -323,4 +323,17 @@ describe('GET /namaz/guide/:salahType — getPrayerGuide', () => {
 
     expect(NamazService.getPrayerGuide).toHaveBeenCalledTimes(5);
   });
+
+  it('supports direct /namaz/:salahType path without /guide/ prefix', async () => {
+    vi.mocked(NamazService.getPrayerGuide).mockResolvedValueOnce(SAMPLE_PRAYER_GUIDE as any);
+
+    const app = buildApp();
+    const res = await supertest(app).get('/namaz/Fajr');
+
+    expect(res.status).toBe(StatusCodes.OK);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data).toHaveLength(14);
+    expect(NamazService.getPrayerGuide).toHaveBeenCalledWith('Fajr', expect.any(String));
+  });
 });
+

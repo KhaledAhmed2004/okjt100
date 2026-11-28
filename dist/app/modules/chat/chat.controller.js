@@ -17,8 +17,7 @@ const catchAsync_1 = __importDefault(require("../../../shared/catchAsync"));
 const sendResponse_1 = __importDefault(require("../../../shared/sendResponse"));
 const http_status_codes_1 = require("http-status-codes");
 const chat_service_1 = require("./chat.service");
-// POST /api/v1/chats/:otherUserId
-// Requirements: 3.1 — createOrGet wired to HTTP route
+// Used API: POST /api/v1/chats/:otherUserId
 const createChat = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const user = req.user;
     const otherUserId = req.params.otherUserId;
@@ -30,8 +29,7 @@ const createChat = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, voi
         data: chat,
     });
 }));
-// GET /api/v1/chats
-// Requirements: 4.1 — getList wired to HTTP route
+// Used API: GET /api/v1/chats
 const getChat = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const user = req.user;
     const searchTerm = req.query.searchTerm;

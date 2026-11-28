@@ -22,6 +22,7 @@ const connection_route_1 = require("../app/modules/connection/connection.route")
 const chat_route_1 = require("../app/modules/chat/chat.route");
 const message_route_1 = require("../app/modules/message/message.route");
 const prayer_time_route_1 = require("../app/modules/prayer-time/prayer-time.route");
+const namaz_route_1 = require("../app/modules/namaz/namaz.route");
 const router = express_1.default.Router();
 const apiRoutes = [
     {
@@ -93,8 +94,20 @@ const apiRoutes = [
         route: message_route_1.MessageRoutes,
     },
     {
+        path: '/message',
+        route: message_route_1.MessageRoutes,
+    },
+    {
         path: '/prayer-times',
         route: prayer_time_route_1.PrayerTimeRoutes,
+    },
+    {
+        path: '/namaz',
+        route: namaz_route_1.NamazRoutes,
+    },
+    {
+        path: '/prayer-guide',
+        route: namaz_route_1.NamazRoutes,
     },
 ];
 apiRoutes.forEach(route => router.use(route.path, route.route));

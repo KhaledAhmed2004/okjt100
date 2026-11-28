@@ -264,8 +264,8 @@ const reverifyAccount = catchAsync(async (req: Request, res: Response) => {
   const { token, verificationImage, verificationVideo, profileImage } =
     req.body as {
       token: string;
-      verificationImage: string;
-      verificationVideo: string;
+      verificationImage?: string;
+      verificationVideo?: string;
       profileImage?: string;
     };
 

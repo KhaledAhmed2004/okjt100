@@ -8,6 +8,7 @@ exports.allowedOrigins = [
     'https://sya-muslim-community.vercel.app',
     'https://smrtscrub-medical-app.vercel.app',
     'http://localhost:3001',
+    'http://localhost:3003',
     'http://localhost:5174',
     'https://task-titans-admin-orcin.vercel.app',
     'http://localhost:5173',
@@ -16,6 +17,7 @@ exports.allowedOrigins = [
     'https://task-titans-admin.vercel.app',
     'https://tier-elected-proc-cumulative.trycloudflare.com',
     'https://directory-supplements-adapter-designs.trycloudflare.com',
+    'https://nayem5002.binarybards.online',
     // Add common development origins
     'http://127.0.0.1:3000',
     'http://127.0.0.1:3001',

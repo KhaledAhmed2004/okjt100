@@ -16,66 +16,114 @@ const LAST_ACTIVE_KEY = (userId) => `presence:lastActive:${userId}`;
 const USER_ROOMS_KEY = (userId) => `presence:userRooms:${userId}`;
 const CONN_COUNT_KEY = (userId) => `presence:connCount:${userId}`;
 const setOnline = (userId) => __awaiter(void 0, void 0, void 0, function* () {
-    yield redisClient_1.redisClient.sadd(ONLINE_SET, userId);
-    yield redisClient_1.redisClient.set(LAST_ACTIVE_KEY(userId), String(Date.now()));
+    try {
+        yield redisClient_1.redisClient.sadd(ONLINE_SET, userId);
+        yield redisClient_1.redisClient.set(LAST_ACTIVE_KEY(userId), String(Date.now()));
+    }
+    catch (_a) { }
 });
 exports.setOnline = setOnline;
 const setOffline = (userId) => __awaiter(void 0, void 0, void 0, function* () {
-    yield redisClient_1.redisClient.srem(ONLINE_SET, userId);
-    yield redisClient_1.redisClient.set(LAST_ACTIVE_KEY(userId), String(Date.now()));
+    try {
+        yield redisClient_1.redisClient.srem(ONLINE_SET, userId);
+        yield redisClient_1.redisClient.set(LAST_ACTIVE_KEY(userId), String(Date.now()));
+    }
+    catch (_a) { }
 });
 exports.setOffline = setOffline;
 const updateLastActive = (userId) => __awaiter(void 0, void 0, void 0, function* () {
-    yield redisClient_1.redisClient.set(LAST_ACTIVE_KEY(userId), String(Date.now()));
+    try {
+        yield redisClient_1.redisClient.set(LAST_ACTIVE_KEY(userId), String(Date.now()));
+    }
+    catch (_a) { }
 });
 exports.updateLastActive = updateLastActive;
 const isOnline = (userId) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield redisClient_1.redisClient.sismember(ONLINE_SET, userId);
-    return result === 1;
+    try {
+        const result = yield redisClient_1.redisClient.sismember(ONLINE_SET, userId);
+        return result === 1;
+    }
+    catch (_a) {
+        return false;
+    }
 });
 exports.isOnline = isOnline;
 const getLastActive = (userId) => __awaiter(void 0, void 0, void 0, function* () {
-    const raw = yield redisClient_1.redisClient.get(LAST_ACTIVE_KEY(userId));
-    if (raw === null)
+    try {
+        const raw = yield redisClient_1.redisClient.get(LAST_ACTIVE_KEY(userId));
+        if (raw === null)
+            return undefined;
+        const n = parseInt(raw, 10);
+        return Number.isFinite(n) ? n : undefined;
+    }
+    catch (_a) {
         return undefined;
-    const n = parseInt(raw, 10);
-    return Number.isFinite(n) ? n : undefined;
+    }
 });
 exports.getLastActive = getLastActive;
 const addUserRoom = (userId, chatId) => __awaiter(void 0, void 0, void 0, function* () {
-    yield redisClient_1.redisClient.sadd(USER_ROOMS_KEY(userId), chatId);
+    try {
+        yield redisClient_1.redisClient.sadd(USER_ROOMS_KEY(userId), chatId);
+    }
+    catch (_a) { }
 });
 exports.addUserRoom = addUserRoom;
 const removeUserRoom = (userId, chatId) => __awaiter(void 0, void 0, void 0, function* () {
-    yield redisClient_1.redisClient.srem(USER_ROOMS_KEY(userId), chatId);
+    try {
+        yield redisClient_1.redisClient.srem(USER_ROOMS_KEY(userId), chatId);
+    }
+    catch (_a) { }
 });
 exports.removeUserRoom = removeUserRoom;
 const getUserRooms = (userId) => __awaiter(void 0, void 0, void 0, function* () {
-    return redisClient_1.redisClient.smembers(USER_ROOMS_KEY(userId));
+    try {
+        return yield redisClient_1.redisClient.smembers(USER_ROOMS_KEY(userId));
+    }
+    catch (_a) {
+        return [];
+    }
 });
 exports.getUserRooms = getUserRooms;
 const clearUserRooms = (userId) => __awaiter(void 0, void 0, void 0, function* () {
-    yield redisClient_1.redisClient.del(USER_ROOMS_KEY(userId));
+    try {
+        yield redisClient_1.redisClient.del(USER_ROOMS_KEY(userId));
+    }
+    catch (_a) { }
 });
 exports.clearUserRooms = clearUserRooms;
 const incrConnCount = (userId) => __awaiter(void 0, void 0, void 0, function* () {
-    return redisClient_1.redisClient.incr(CONN_COUNT_KEY(userId));
+    try {
+        return yield redisClient_1.redisClient.incr(CONN_COUNT_KEY(userId));
+    }
+    catch (_a) {
+        return 1;
+    }
 });
 exports.incrConnCount = incrConnCount;
 const decrConnCount = (userId) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield redisClient_1.redisClient.decr(CONN_COUNT_KEY(userId));
-    if (result < 0) {
-        yield redisClient_1.redisClient.set(CONN_COUNT_KEY(userId), '0');
+    try {
+        const result = yield redisClient_1.redisClient.decr(CONN_COUNT_KEY(userId));
+        if (result < 0) {
+            yield redisClient_1.redisClient.set(CONN_COUNT_KEY(userId), '0');
+            return 0;
+        }
+        return result;
+    }
+    catch (_a) {
         return 0;
     }
-    return result;
 });
 exports.decrConnCount = decrConnCount;
 const getConnCount = (userId) => __awaiter(void 0, void 0, void 0, function* () {
-    const raw = yield redisClient_1.redisClient.get(CONN_COUNT_KEY(userId));
-    if (raw === null)
+    try {
+        const raw = yield redisClient_1.redisClient.get(CONN_COUNT_KEY(userId));
+        if (raw === null)
+            return 0;
+        const n = parseInt(raw, 10);
+        return Number.isFinite(n) ? Math.max(0, n) : 0;
+    }
+    catch (_a) {
         return 0;
-    const n = parseInt(raw, 10);
-    return Number.isFinite(n) ? Math.max(0, n) : 0;
+    }
 });
 exports.getConnCount = getConnCount;

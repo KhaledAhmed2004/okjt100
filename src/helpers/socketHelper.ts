@@ -69,16 +69,20 @@ const socket = (io: Server) => {
       // -----------------------------
       // 🧩 STEP 1 — Authenticate Socket
       // -----------------------------
-      const token =
+      const rawToken =
         (socket.handshake.auth as any)?.token ||
         (socket.handshake.query as any)?.token;
 
-      if (!token || typeof token !== 'string') {
+      if (!rawToken || typeof rawToken !== 'string') {
         logger.warn(
           colors.yellow('Socket connection without token. Disconnecting.')
         );
         return socket.disconnect(true);
       }
+
+      const token = rawToken.startsWith('Bearer ')
+        ? rawToken.slice(7).trim()
+        : rawToken.trim();
 
       let payload: any;
       try {

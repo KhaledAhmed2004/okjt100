@@ -899,11 +899,15 @@ const reverifyAccountFromDB = (payload) => __awaiter(void 0, void 0, void 0, fun
     const update = {
         status: user_1.USER_STATUS.PENDING,
         isVerified: false,
-        verificationImage,
-        verificationVideo,
         reverification: { token: null, expireAt: null },
         rejectionReason: null,
     };
+    if (verificationImage) {
+        update.verificationImage = verificationImage;
+    }
+    if (verificationVideo) {
+        update.verificationVideo = verificationVideo;
+    }
     if (profileImage) {
         update.profileImage = profileImage;
     }

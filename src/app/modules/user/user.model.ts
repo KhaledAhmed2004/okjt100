@@ -2,7 +2,12 @@ import bcrypt from 'bcrypt';
 import crypto from 'crypto';
 import { model, Schema } from 'mongoose';
 import config from '../../../config';
-import { USER_ROLES, USER_STATUS, SUBSCRIPTION_STATUS, SUBSCRIPTION_TIER } from '../../../enums/user';
+import {
+  USER_ROLES,
+  USER_STATUS,
+  SUBSCRIPTION_STATUS,
+  SUBSCRIPTION_TIER,
+} from '../../../enums/user';
 import { IDeviceToken, IUser, UserModal } from './user.interface';
 
 // HMAC-SHA256 of the raw FCM/APNs token, keyed by the JWT secret (it's
@@ -91,11 +96,6 @@ const userSchema = new Schema<IUser>(
       minlength: 8,
       select: false,
     },
-    // Capped FIFO of previous password hashes used to block reuse on
-    // change-password / reset-password. The current password is NOT in
-    // this list — on change/reset, the service pushes the OLD hash here
-    // and trims to PASSWORD_HISTORY_DEPTH. select:false so the list is
-    // never serialized accidentally.
     passwordHistory: {
       type: [
         {
@@ -109,7 +109,9 @@ const userSchema = new Schema<IUser>(
     revertDate: {
       type: Date,
       required: function (this: IUser) {
-        return this.role === USER_ROLES.BROTHER || this.role === USER_ROLES.SISTER;
+        return (
+          this.role === USER_ROLES.BROTHER || this.role === USER_ROLES.SISTER
+        );
       },
     },
     dateOfBirth: {
@@ -126,15 +128,11 @@ const userSchema = new Schema<IUser>(
     },
     verificationImage: {
       type: String,
-      required: function (this: IUser) {
-        return this.role === USER_ROLES.BROTHER || this.role === USER_ROLES.SISTER;
-      },
+      required: false,
     },
     verificationVideo: {
       type: String,
-      required: function (this: IUser) {
-        return this.role === USER_ROLES.BROTHER || this.role === USER_ROLES.SISTER;
-      },
+      required: false,
     },
     aboutMe: {
       type: String,
@@ -322,6 +320,19 @@ userSchema.pre('save', async function (next) {
       Number(config.bcrypt_salt_rounds),
     );
   }
+  // Check that at least one of verificationImage or verificationVideo is present for BROTHER/SISTER roles
+  if (
+    (this.role === USER_ROLES.BROTHER || this.role === USER_ROLES.SISTER) &&
+    !this.verificationImage &&
+    !this.verificationVideo
+  ) {
+    next(
+      new Error(
+        'Either verificationImage or verificationVideo is required for brother/sister roles',
+      ),
+    );
+    return;
+  }
   next();
 });
 
@@ -358,7 +369,10 @@ userSchema.statics.addDeviceToken = async (
   await User.updateMany(
     {
       _id: { $ne: userId },
-      $or: [{ 'deviceTokens.token': token }, { 'deviceTokens.tokenHash': tokenHash }],
+      $or: [
+        { 'deviceTokens.token': token },
+        { 'deviceTokens.tokenHash': tokenHash },
+      ],
     },
     {
       $pull: {

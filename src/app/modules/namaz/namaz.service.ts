@@ -167,6 +167,28 @@ const getAllSalahConfigs = async () => {
   return SalahConfigModel.find({});
 };
 
+// ── Helper: resolve audio url with base url if needed ───────────────────────
+
+const resolveAudioUrl = (
+  url: string | null | undefined,
+  baseUrl?: string,
+): string | null => {
+  if (!url) return null;
+  // External public CDNs (Quran foundation, EveryAyah, etc.) remain untouched
+  if (url.includes('verses.quran.foundation') || url.includes('everyayah.com')) {
+    return url;
+  }
+  const cleanBase = baseUrl ? baseUrl.replace(/\/+$/, '') : '';
+  if (url.includes('cdn.syaapp.com/audio/')) {
+    const relativePart = url.split('cdn.syaapp.com')[1]; // e.g. /audio/namaz/tashahhud.mp3
+    return cleanBase ? `${cleanBase}${relativePart}` : url;
+  }
+  if (url.startsWith('/audio/')) {
+    return cleanBase ? `${cleanBase}${url}` : url;
+  }
+  return url;
+};
+
 // ── Public: build prayer guide ───────────────────────────────────────────────
 
 /**
@@ -176,22 +198,47 @@ const getAllSalahConfigs = async () => {
  * config from SalahConfig.rakats. If no config exists, the placeholder
  * returns rakats: [] so the frontend can gracefully show "not configured".
  */
-const getPrayerGuide = async (salahType: TSalahType) => {
+const getPrayerGuide = async (salahType: TSalahType, baseUrl?: string) => {
   const steps = await PrayerStepModel.find({}).sort({ order: 1 }).lean();
   const config = await SalahConfigModel.findOne({ salahType }).lean();
 
   return steps.map((step) => {
-    if (!step.isPlaceholder) return step;
+    const resolvedStepAudio = resolveAudioUrl(step.audioUrl, baseUrl);
+    const resolvedVerses = step.verses?.map((v) => ({
+      ...v,
+      audioUrl: resolveAudioUrl(v.audioUrl, baseUrl),
+    }));
 
-    if (config && config.rakats.length > 0) {
+    if (!step.isPlaceholder) {
       return {
         ...step,
-        rakats: config.rakats,
+        audioUrl: resolvedStepAudio,
+        verses: resolvedVerses,
+      };
+    }
+
+    if (config && config.rakats.length > 0) {
+      const resolvedRakats = config.rakats.map((r) => ({
+        ...r,
+        verses: r.verses?.map((v) => ({
+          ...v,
+          audioUrl: resolveAudioUrl(v.audioUrl, baseUrl),
+        })),
+      }));
+
+      return {
+        ...step,
+        audioUrl:
+          resolvedStepAudio ||
+          resolvedRakats[0]?.verses?.[0]?.audioUrl ||
+          null,
+        rakats: resolvedRakats,
       };
     }
 
     return {
       ...step,
+      audioUrl: resolvedStepAudio,
       rakats: [],
     };
   });
@@ -204,3 +251,4 @@ export const NamazService = {
   getAllSalahConfigs,
   getPrayerGuide,
 };
+

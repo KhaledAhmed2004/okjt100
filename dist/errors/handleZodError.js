@@ -1,22 +1,5 @@
 "use strict";
-// import { ZodError } from 'zod';
-// import { IErrorMessage } from '../types/errors.types';
 Object.defineProperty(exports, "__esModule", { value: true });
-// const handleZodError = (error: ZodError) => {
-//   const errorMessages: IErrorMessage[] = error.errors.map(el => {
-//     return {
-//       path: el.path[el.path.length - 1],
-//       message: el.message,
-//     };
-//   });
-//   const statusCode = 400;
-//   return {
-//     statusCode,
-//     message: 'Validation Error',
-//     errorMessages,
-//   };
-// };
-// export default handleZodError;
 const zod_1 = require("zod");
 const fastest_levenshtein_1 = require("fastest-levenshtein");
 // Clean the path (always returns string)

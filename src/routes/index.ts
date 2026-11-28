@@ -91,11 +91,19 @@ const apiRoutes = [
     route: MessageRoutes,
   },
   {
+    path: '/message',
+    route: MessageRoutes,
+  },
+  {
     path: '/prayer-times',
     route: PrayerTimeRoutes,
   },
   {
     path: '/namaz',
+    route: NamazRoutes,
+  },
+  {
+    path: '/prayer-guide',
     route: NamazRoutes,
   },
 ];

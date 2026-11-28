@@ -66,12 +66,15 @@ const socket = (io) => {
             // -----------------------------
             // 🧩 STEP 1 — Authenticate Socket
             // -----------------------------
-            const token = ((_a = socket.handshake.auth) === null || _a === void 0 ? void 0 : _a.token) ||
+            const rawToken = ((_a = socket.handshake.auth) === null || _a === void 0 ? void 0 : _a.token) ||
                 ((_b = socket.handshake.query) === null || _b === void 0 ? void 0 : _b.token);
-            if (!token || typeof token !== 'string') {
+            if (!rawToken || typeof rawToken !== 'string') {
                 logger_1.logger.warn(colors_1.default.yellow('Socket connection without token. Disconnecting.'));
                 return socket.disconnect(true);
             }
+            const token = rawToken.startsWith('Bearer ')
+                ? rawToken.slice(7).trim()
+                : rawToken.trim();
             let payload;
             try {
                 payload = jwtHelper_1.jwtHelper.verifyToken(token, config_1.default.jwt.jwt_secret);

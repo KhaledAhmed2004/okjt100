@@ -22,6 +22,7 @@ const PrayerStepSchema = new Schema<IPrayerStep>(
     transliteration: { type: String, required: function() { return !this.isPlaceholder; } },
     translation:     { type: String, required: function() { return !this.isPlaceholder; } },
     isPlaceholder:   { type: Boolean, default: false },
+    audioUrl:        { type: String, default: null },
     verses:          { type: [VerseSchema], default: undefined },
   },
   { timestamps: true },

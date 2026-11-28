@@ -1001,8 +1001,8 @@ const confirmEmailChangeFromDB = async (
 // admin approves them again.
 const reverifyAccountFromDB = async (payload: {
   token: string;
-  verificationImage: string;
-  verificationVideo: string;
+  verificationImage?: string;
+  verificationVideo?: string;
   profileImage?: string;
 }) => {
   const { token, verificationImage, verificationVideo, profileImage } = payload;
@@ -1047,11 +1047,15 @@ const reverifyAccountFromDB = async (payload: {
   const update: Record<string, unknown> = {
     status: USER_STATUS.PENDING,
     isVerified: false,
-    verificationImage,
-    verificationVideo,
     reverification: { token: null, expireAt: null },
     rejectionReason: null,
   };
+  if (verificationImage) {
+    update.verificationImage = verificationImage;
+  }
+  if (verificationVideo) {
+    update.verificationVideo = verificationVideo;
+  }
   if (profileImage) {
     update.profileImage = profileImage;
   }

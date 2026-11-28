@@ -125,11 +125,6 @@ const userSchema = new mongoose_1.Schema({
         minlength: 8,
         select: false,
     },
-    // Capped FIFO of previous password hashes used to block reuse on
-    // change-password / reset-password. The current password is NOT in
-    // this list — on change/reset, the service pushes the OLD hash here
-    // and trims to PASSWORD_HISTORY_DEPTH. select:false so the list is
-    // never serialized accidentally.
     passwordHistory: {
         type: [
             {
@@ -142,7 +137,9 @@ const userSchema = new mongoose_1.Schema({
     },
     revertDate: {
         type: Date,
-        required: true,
+        required: function () {
+            return (this.role === user_1.USER_ROLES.BROTHER || this.role === user_1.USER_ROLES.SISTER);
+        },
     },
     dateOfBirth: {
         type: Date,
@@ -158,11 +155,11 @@ const userSchema = new mongoose_1.Schema({
     },
     verificationImage: {
         type: String,
-        required: true,
+        required: false,
     },
     verificationVideo: {
         type: String,
-        required: true,
+        required: false,
     },
     aboutMe: {
         type: String,
@@ -333,6 +330,13 @@ userSchema.pre('save', function (next) {
         if (this.password && this.isModified('password')) {
             this.password = yield bcrypt_1.default.hash(this.password, Number(config_1.default.bcrypt_salt_rounds));
         }
+        // Check that at least one of verificationImage or verificationVideo is present for BROTHER/SISTER roles
+        if ((this.role === user_1.USER_ROLES.BROTHER || this.role === user_1.USER_ROLES.SISTER) &&
+            !this.verificationImage &&
+            !this.verificationVideo) {
+            next(new Error('Either verificationImage or verificationVideo is required for brother/sister roles'));
+            return;
+        }
         next();
     });
 });
@@ -360,7 +364,10 @@ userSchema.statics.addDeviceToken = (userId, token, platform, appVersion, metada
     // rows) so the migration window doesn't leak duplicates.
     yield exports.User.updateMany({
         _id: { $ne: userId },
-        $or: [{ 'deviceTokens.token': token }, { 'deviceTokens.tokenHash': tokenHash }],
+        $or: [
+            { 'deviceTokens.token': token },
+            { 'deviceTokens.tokenHash': tokenHash },
+        ],
     }, {
         $pull: {
             deviceTokens: { $or: [{ token }, { tokenHash }] },
