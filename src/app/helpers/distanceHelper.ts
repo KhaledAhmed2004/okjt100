@@ -9,6 +9,7 @@
  * @param unit Unit of distance ('K' for kilometers, 'M' for miles)
  * @returns Distance in the specified unit
  */
+
 export const calculateDistance = (
   lat1: number,
   lon1: number,
