@@ -42,7 +42,7 @@ jobs:
             docker image prune -f
 
             echo ">>> Health check (via Nginx HTTPS)..."
-            sleep 5
-            curl -sfk --retry 5 --retry-delay 3 --retry-connrefused --resolve api.joinsya.com:443:127.0.0.1 https://api.joinsya.com/ > /dev/null
+            sleep 12
+            curl -sfk --retry 8 --retry-delay 3 --retry-all-errors --resolve api.joinsya.com:443:127.0.0.1 https://api.joinsya.com/ > /dev/null
 
             echo "=== Deployment completed at $(date) ==="

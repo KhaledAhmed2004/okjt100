@@ -3,8 +3,9 @@ FROM node:20-slim AS builder
 
 WORKDIR /app
 
-# Copy package files
+# Copy package files and local patches
 COPY package*.json ./
+COPY patches ./patches
 
 # Install dependencies
 RUN npm ci
@@ -20,8 +21,9 @@ FROM node:20-slim
 
 WORKDIR /app
 
-# Copy package files
+# Copy package files and local patches
 COPY package*.json ./
+COPY patches ./patches
 
 # Install production dependencies only
 RUN npm ci --omit=dev && npm install --no-save ora@^5.4.1
