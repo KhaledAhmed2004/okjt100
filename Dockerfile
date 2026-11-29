@@ -25,8 +25,11 @@ WORKDIR /app
 COPY package*.json ./
 COPY patches ./patches
 
-# Install production dependencies only
-RUN npm ci --omit=dev && npm install --no-save ora@^5.4.1
+# Copy node_modules from builder (includes ora and all runtime deps)
+COPY --from=builder /app/node_modules ./node_modules
+
+# Ensure local patch is a real directory rather than a symlink across stages
+RUN rm -rf node_modules/buffer-equal-constant-time && cp -r patches/buffer-equal-constant-time node_modules/buffer-equal-constant-time
 
 # Copy built assets from builder
 COPY --from=builder /app/dist ./dist
