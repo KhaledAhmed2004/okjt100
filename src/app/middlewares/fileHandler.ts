@@ -44,7 +44,7 @@ interface CloudProvider {
 // ===============================
 const allowedTypes: Record<IFolderName, string[]> = {
   images: ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'],
-  media: ['video/mp4', 'video/webm', 'audio/mpeg', 'audio/ogg', 'audio/wav'],
+  media: ['video/mp4', 'video/webm', 'video/quicktime', 'audio/mpeg', 'audio/ogg', 'audio/wav'],
   documents: ['application/pdf'],
 };
 
