@@ -4,7 +4,7 @@ services:
   # Replica set is required for multi-document transactions used by modules
   # like support-ticket, connections, chat, etc.
   mongodb:
-    image: mongo:8.0
+    image: mongo:latest
     container_name: okjt100-mongodb
     restart: unless-stopped
     command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]

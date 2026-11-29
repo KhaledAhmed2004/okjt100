@@ -24,7 +24,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install production dependencies only
-RUN npm ci --omit=dev
+RUN npm ci --omit=dev && npm install --no-save ora@^5.4.1
 
 # Copy built assets from builder
 COPY --from=builder /app/dist ./dist

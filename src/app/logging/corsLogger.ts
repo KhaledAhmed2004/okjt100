@@ -2,6 +2,9 @@ import { logger, errorLogger } from '../../shared/logger';
 
 // Allowed origins for CORS
 export const allowedOrigins: string[] = [
+  'https://dashboard.joinsya.com',
+  'https://joinsya.com',
+  'https://www.joinsya.com',
   'http://localhost:3000',
   'https://sya-muslim-community.vercel.app',
   'https://smrtscrub-medical-app.vercel.app',

@@ -29,18 +29,20 @@ jobs:
 
             echo "=== Deployment started at $(date) ==="
 
-            cd /var/www/okjt100
+            cd /var/www/sya-backend
 
             echo ">>> Pulling latest code..."
-            git pull origin main
+            git fetch origin main
+            git reset --hard origin/main
 
             echo ">>> Starting Docker containers..."
-            docker compose up -d --build --wait
+            docker compose up -d --build
 
             echo ">>> Cleaning up old unused images..."
             docker image prune -f
 
             echo ">>> Health check (via Nginx HTTPS)..."
-            curl -sfk --retry 5 --retry-delay 3 --retry-connrefused -H "Host: api.joinsya.com" https://localhost/ > /dev/null
+            sleep 5
+            curl -sfk --retry 5 --retry-delay 3 --retry-connrefused --resolve api.joinsya.com:443:127.0.0.1 https://api.joinsya.com/ > /dev/null
 
             echo "=== Deployment completed at $(date) ==="
